@@ -1,0 +1,19 @@
+Excerpts from the offline development run
+
+Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+BUNDLE PASS sha256:5a6fd7682f3d0b98dddaddc759ffa92088e074a7993b5a7acae1fce917dc1b87
+PROOF sha256:95582c15adc5a7ed1581efcd9e66149ca5bfd111227b48975b53eefddf508c75
+SOLUTION COMMITMENT sha256:e0327243f9414caa883eac5ea46f1d62ec845d94d35c79ed9bd37dff9c59e2c8
+CHALLENGE COMMITMENT sha256:4bc211da7b74c20c7b7721fb8d879dbf669d31acde5de938b8f8eada7c189f59
+Offline comparator development workspace. Local toolchain and dependencies, no production sandbox, no network submission.
+COMPARATOR EXECUTION 0 8763.2 29107904 29
+COMPARATOR-CLI-PASS
+PINNED TARGET AND AXIOM CHECKS PASSED 13 declarations
+FULL-CLI-AND-AUDIT-PASS
+
+Building Challenge
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, Bounty.target, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, Bounty.target, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Lean default kernel accepts the solution
+Your solution is okay!

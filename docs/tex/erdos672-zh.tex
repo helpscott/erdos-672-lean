@@ -1,0 +1,344 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,xeCJK,mathtools,booktabs,geometry,xcolor,fancyhdr,hyperref}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolFang-Regular.otf}
+\geometry{top=24mm,bottom=24mm,left=23mm,right=23mm,headheight=16pt,footskip=13mm}
+\definecolor{ink}{HTML}{142A40}
+\definecolor{teal}{HTML}{006D64}
+\definecolor{muted}{HTML}{496373}
+\definecolor{pale}{HTML}{EAF5F2}
+\definecolor{rulegray}{HTML}{BBCEC8}
+\hypersetup{unicode=true,hypertexnames=false,colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={等差数列的乘积与完全幂},pdfsubject={Erdős 第 672 题 Lean 证明导读}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\color{teal}\sffamily\small\bfseries ERD\H OS \quad 672\quad\textbar\quad 数论}
+\fancyhead[R]{\color{muted}\sffamily\small Lean 证明导读}
+\fancyfoot[L]{\color{muted}\small\sffamily AI 辅助研究与形式化证明}
+\fancyfoot[R]{\color{teal}\sffamily\textbf{\thepage}\quad/\quad 10}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\renewcommand{\baselinestretch}{1.14}
+\setlength{\emergencystretch}{18pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\sffamily\color{teal}\bfseries #1}\par\nobreak}
+\newcommand{\titlep}[2]{\pdfbookmark[1]{#2}{p#1}{\sffamily\color{teal}\bfseries\large #1}\enspace{\sffamily\color{ink}\LARGE\bfseries #2}\par\vspace{1mm}}
+\newcommand{\spot}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\ft}[1]{\texttt{\footnotesize\detokenize{#1}}}
+\newcommand{\src}[1]{\makebox[.493\linewidth][l]{\ft{#1}\enskip\textsf{\color{teal}\csname line@#1\endcsname}}}
+\newcommand{\seek}[1]{\vfill\par{\color{rulegray}\hrule}\vspace{1.5mm}{\color{muted}\small\sffamily\noindent\begin{minipage}[t]{.15\linewidth}\textbf{Main.lean}\\[-1pt]{\footnotesize 起始行号}\end{minipage}\begin{minipage}[t]{.85\linewidth}\raggedright\setlength{\parskip}{0pt}\def\enspace{\hskip 0pt\relax\ignorespaces}\strut#1\end{minipage}}\par}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\GG}{\Gamma_0}
+\newcommand{\vp}{v_p}
+\newcommand{\vol}{\operatorname{vol}}
+\input{line-index.tex}
+\begin{document}
+\color{ink}
+
+\pdfbookmark[1]{结论和证明范围}{p01}
+{\sffamily\color{teal}\small\bfseries 第 672 题\qquad / \qquad 从原命题到形式化证明}\par\vspace{3mm}
+{\Huge\sffamily\bfseries 等差数列的乘积与完全幂}\par\vspace{3mm}
+\spot{\textbf{定理}\quad 设 $a,d$ 为正整数，且 $\gcd(a,d)=1$。对一切整数 $k\ge4$、$\ell\ge2$ 和一切非负整数 $y$，有
+\[
+                             \prod_{i=0}^{k-1}(a+id)\ne y^\ell .
+\]
+换句话说，从正整数出发、首项与正公差互素的等差数列，将前四项或更多项相乘，所得的数不可能是完全幂。}
+这里的条件都要保留。例如，只有三项时，$1,\,25,\,49$ 的乘积就是 $35^2$。若允许公差为零，则所有项都相同。
+\hd{为什么只研究素指数就够了}
+若乘积为 $y^\ell$，任取整除 $\ell$ 的素数 $q$，它也就是 $(y^{\ell/q})^q$。于是只需逐个排除素指数。表中第三列可统一证明，第二列还要借助同余及降阶。表中每个固定的 $(k,q)$ 都允许首项和公差任意大。
+\begin{center}\renewcommand{\arraystretch}{1.21}
+\begin{tabular}{@{}ccc@{}}\toprule
+素指数 $q$ & 单独处理的长度 $k$ & 统一排除的区间\\\midrule
+$2$ & $4$ 至 $85$ & $k\ge86$\\
+$3$ & $4$ 至 $29$ & $k\ge30$\\
+$5$ & $4$ 至 $16$ & $k\ge17$\\
+$7$ & $4$ 至 $14$ & $k\ge15$\\
+$11$ & $4$ 至 $13$ & $k\ge14$\\
+$13,17,19$ & $4$ 至 $12$ & $k\ge13$\\
+$q\ge23$ & 无 & $k\ge4$\\\bottomrule
+\end{tabular}
+\end{center}
+\hd{从哪几条 Lean 定理读起}
+\ft{Next672.complete_product} 是上框的定理。\ft{equivalent_last} 将它归结到四项乘积为立方的情形，\ft{four_cube} 排除这一情形。两条定理合在一起就不再需要任何待证的短数列假设。
+
+第 2 至 3 页介绍算术张量几何如何处理无穷范围。第 4 至 6 页解释有限筛选和降阶。第 7 至 9 页处理四项立方。第 10 页核对投稿命题。页脚行号对应平台加上文件头之前的 \ft{Main.lean}。
+\seek{\src{Next672.Complete}\enspace \src{Next672.Remaining1}\enspace \src{Next672.KFour}}
+
+\newpage
+\titlep{02}{给每个素因子选一条直线}
+记 $n=k-1$，$A_i=a+id$，$M=A_n$，$L=\log M$。假设 $\Delta=\prod_{i=0}^n A_i$ 是 $q$ 次幂。对每个 $p\mid\Delta$，选取使 $\vp(A_i)$ 最大的下标 $i_p$，记 $e_p=\vp(A_{i_p})$，并把权重 $c_p=e_p\log p$ 分给这个下标。
+\hd{权重总和有下界，单个下标的权重有上界}
+因为 $p\nmid d$，对 $i\ne i_p$ 可由 $A_i-A_{i_p}=(i-i_p)d$ 得到
+$\vp(A_i)\le\vp(|i-i_p|)$。也就是说，删去每列的最大赋值后，余下之和至多为 $\vp(i_p!(n-i_p)!)\le\vp(n!)$。另有 $A_i\ge iM/n$。故
+\[
+ \sum_p c_p\ge n(L-\log n)+\log a,\qquad
+ C_i:=\sum_{i_p=i}c_p\le\log A_i\le L.                          \tag{1}
+\]
+特别地，$p>n$ 的素因子只能整除其中一项。这一项中的赋值是 $q$ 的正倍数，因而 $L\ge q\log p$。
+\hd{算术张量几何在这里起什么作用}
+证明采用 OpenAI 的谱不等式，在全虚伽罗瓦数域 $\Q(\mathrm i)$ 上使用。令 $x=(na,nd)$，两个坐标的最大公因数为 $n$。取一个整数矩阵 $U$，其各行为 $x$、$(nM,-a-M)$、$(n,-1)$、$(n-1,-1)$、$(1,-1)$、$2n-3$ 个 $(1,0)$ 和两个零行。则
+\[
+ X=I+U^{\mathsf T}U=n(a^2+M^2+2)\begin{pmatrix}n&-1\\-1&2/n\end{pmatrix}.
+\]
+第 $i$ 个下标对应行基 $(-i,1),(-1,0)$。在这个基下，$x$ 的斜率为 $-A_i/d$。记 $J=\frac12\log\det X$。该直线的高度项和行列式项分别满足
+\[
+ S_i=\tfrac12\log\!\left(n-\frac{2i(n-i)}n\right),\qquad
+ J-2\log n\le 2L-\log(n/2).
+\]
+取 $T>1$。对 $e_p\ge2$ 设 $w_p=2c_p/T$，由有理斜率的一阶估计可取 $0\le D_p\le(e_p-1)\log p$。其余权重置零。写 $R=1-1/T$。当 $\frac12\sum_p w_p-\max_i\sum_{i_p=i}w_p>R$ 时，谱不等式给出
+\[
+ \sum_{p:e_p\ge2}(\Psi_p-w_pS_{i_p})
+ \le R[J-2\log n+2\log T+2H(T)-2\GG],                         \tag{2}
+\]
+其中 $\GG=\gamma+\log(2\pi)$，$H(T)=T\log T/(T-1)-\log(T-1)$，且
+\[
+                 \Psi_p=\int_1^T\min\{w_p,D_p/u,2c_p/u-w_p\}\,\frac{du}{u}.
+\]
+\seek{\src{Step672.Mass}\enspace \src{Step672.Metric}\enspace \src{Step672.Flags}\enspace \src{Step672.Stability}}
+
+\newpage
+\titlep{03}{如何得到明确的长度和指数界}
+\hd{先处理长数列}
+令 $\vartheta(x)=\sum_{p\le x}\log p$，$r=\min(q,3)$，$t=4/(1-r^{-2})$，$T=t\sqrt n$。为说明积分，先取 $D_p=(e_p-1)\log p$。式 (2) 中的两个折点为 $(1\pm1/e_p)T/2$。分段积分可得
+\[
+ \frac T2(\Psi_p-w_pS_{i_p})\ge
+ c_p\left(1+\log\frac{1-e_p^{-2}}{1-r^{-2}}\right).
+\]
+若 $r=3$ 而 $e_p=1$，则 $p$ 至少整除三项，所以 $2p\le n$。若 $r=3$ 而 $e_p=2$，相对 $c_p$ 损失至多 $\frac25\log p$。两类素指数可分别扣去
+$B_2=\vartheta(n)$ 和 $B_3=\frac25\vartheta(n)+\frac35\vartheta(n/2)$。Lean 使用等价缩放的频带 $[1/T,1)$，保守选取 $D_p/c_p=1-1/\min(r,e_p)$，所得扣除额相同。联立 (1)、(2)，反例必须满足
+\[
+ n(L-\log n)-B_r<(T-1)[L+\log(t\sqrt2)-47/20]+\log T+1 .
+\]
+证明另行排除了所有素因子均不超过 $n$ 的可能，因而 $L>q\log n$。式 (1) 控制最重的直线，保证稳定条件。$n\ge256$ 时，取 $L=2\log n$ 就已矛盾，而且左边随 $L$ 增长更快。对其余长度，利用 (1) 改进素因子个数下界，得到平方、立方和更高次幂的三个起点 $110,39,35$。
+\hd{把最大赋值的位置也用上}
+令 $s_i=i(n-i)/n^2$，$g_i=s_i+s_i^2$，则 $S_i\le\frac12\log n-g_i$。由 $g_0=0$、$\max g_i\le5/16$ 和 $\sum_{i=1}^n(L-C_i)\le n\log n$，对 $n\ge10$ 得
+\[
+       \sum_p(1+g_{i_p})c_p\ge (1.2n-0.02)L-\tfrac{21}{16}n\log n .
+\]
+按赋值分段选取 $D_p/c_p$，再控制小素数造成的损失，就能把上面的三个起点压到第 1 页表格前六行所列的范围。
+\hd{高指数和短数列}
+若 $q\ge23$ 且 $3\le n\le33$，改对相邻三项应用高度估计。将每个素因子的一次最大赋值删去后，余下的乘积整除 $n!$。当 $9\le n\le33$，取第 $\lfloor22n/23\rfloor+1$ 个素数 $P$。$n\ge18$ 时取 $b=6$，否则取 $b=0$。由 $L\ge23\log P$ 和高度上界，将得到与下式相反的不等式，
+\[
+             2^{397(n-1)+127b}n^{7(n-1)}(n!)^{127}<P^{7\cdot23(n-1)}.
+\]
+Lean 逐个检验此式。剩余的 $3\le n\le8$ 使用更精细的赋值估计。
+\seek{\src{Step672.Statement}\enspace \src{Next672.Remaining154}\enspace \src{Next672.MediumCert}\enspace \src{Next672.Remaining326}}
+
+\newpage
+\titlep{04}{如何用有限检验处理无界的首项和公差}
+\hd{一个素数只有少数几种赋值模式}
+固定一组仍需排除的 $(k,q)$。把各项的 $\vp(A_i)$ 模 $q$ 排成一列。当 $p>n$，整列全零。若 $p\le n$ 且 $p\mid d$，也有同样结论。
+
+对其余素数取 $t=i_p$。若 $i\ne t$，置 $h=\vp(|i-t|)$。由于 $p^h\le n$，下标范围中一定有 $j$ 满足 $a+jd\equiv0\bmod p^h$。最大赋值的选取保证 $p^h\mid A_t$，所以 $p^h\mid A_i$。联合第 2 页的反向不等式，得到 $\vp(A_i)=h$。
+
+每列之和模 $q$ 为零，因而中心位置的值也已确定。以 $t=n+1$ 编码零列，完整候选为
+\[
+ V_p(t)_i=
+ \begin{cases}
+ \vp(|i-t|)& i\ne t,\quad 0\le t\le n,\\
+ -\vp(t!(n-t)!)& i=t,\quad 0\le t\le n,\\
+ 0&t=n+1
+ \end{cases}\pmod q .
+\]
+\hd{用乘法特征把这些列联系起来}
+取辅助素数 $r>n$，使 $r-1=qm$，并在 $\F_r^\times$ 中选阶为 $q$ 的元素 $g$。用 $g^{\chi(z)}=z^m$ 检验非零剩余类的特征表。每种列的组合产生一个向量
+\[
+                   W_i=\sum_{p\le n}\chi(p)V_p(t_p)_i\in\Z/q\Z ,
+\]
+求和遍历素数。若 $r\nmid A_i$，则 $W_i=\chi(A_i)$，因为省略的素数赋值全是 $q$ 的倍数。若 $r\mid d$，$W$ 为常向量。反之令 $j=a/d\bmod r$，则所有 $i+j\ne0\bmod r$ 的位置都应当满足
+\[
+                           W_i=\chi(d)+\chi(i+j).
+\]
+至多缺一个值，它由 $\sum_i W_i=0$ 唯一补出。因此 $r$ 整除某一项的情况也被保留。
+\hd{谁来保证筛选没有漏掉解}
+每一行证书记录原有的候选、新增加的列以及所需特征检验。引理 \ft{extend} 证明真实数列不会被误删。\ft{finish} 核对所有小素数均已覆盖。整数打包、单个和成对特征检验都有相应引理，具体证书由 Lean 的 \ft{decide +kernel} 核实。
+
+在完成分类的奇素指数情形，剩余的列有共同中心或全为零。平方情形只需考虑端点和零列。最短的几种情形另作检查，其中四项立方还留下两种互为倒序的例外模式。
+\seek{\src{Next672.Columns}\enspace \src{Next672.OctChar}\enspace \src{Next672.OctEnd}\enspace \src{Next672.OctDual}}
+
+\newpage
+\titlep{05}{怎样排除筛选留下的模式}
+\hd{平方}
+若每列都为零，各项就都是平方。任取连续四项，其乘积为平方，与欧拉的四项定理矛盾。这里采用了 D.~Michael Piscitelli 的 Lean 证明，并为当前环境作了移植。
+
+若共同中心为端点，必要时将数列倒序，记为 $B_0,\ldots,B_n$，让中心在最前面。于是 $n!B_0$ 和所有 $iB_i$（$1\le i\le n$）都是平方。当 $n\ge12$，取
+\[
+                     B_{12},\qquad 2B_6,\qquad 3B_4,\qquad4B_3 .
+\]
+这四项构成公差为 $B_0$ 的等差数列，每一项乘以 $12$ 都成为平方。这与四个不同平方数不能成为等差数列的定理矛盾。
+
+若 $5\le n\le11$，在两个下标 $i,j<l$ 处使用 $lB_i=iB_l+(l-i)B_0$，得到
+\[
+              u^2=w^2+A t^2,\qquad v^2=w^2+B t^2,\qquad wt>0.
+\]
+例如 $n=5$ 时取 $(i,j,l)=(1,2,3)$，$f=60$，则
+\[
+                A=\frac{f^2(l-i)}{il\,n!}=20,\qquad
+                B=\frac{f^2(l-j)}{jl\,n!}=5.
+\]
+其余系数对为 $(6,1)$、$(50,8)$、$(189,84)$、$(10,3)$ 和 $(441,56)$。其中 $(189,84)$ 使用了两次。\ft{SQDescent} 中的奇偶性论证和同余证书保证，只要有解，就会有正整数 $t$ 更小的解，因而无解。五项时先用模 $3$ 的检验找到平方端点，删除后即回到四项。
+\hd{奇素指数}
+若每列都为零，连续三项都是 $q$ 次幂。若有共同中心 $t$，可令 $2t\le n$，记 $c=t!(n-t)!$。对证明中选取的非零小偏移量 $h$，有
+\[
+        cB_t=u^q,\qquad B_{t+h}=h x_h^q,\qquad x_h^q=D+B_t/h ,
+\]
+其中公差 $D$ 允许为负。三组偏移量 $(2,3,6)$、$(-2,4,1)$、$(-3,3,1)$ 的倒数各自成等差数列。只要其中一组下标都在范围内，就得到三个不同的非零 $q$ 次幂成等差数列。
+
+当 $q\ge5$，三项问题给出 $x^q\pm y^q=2z^q$。余下的中心位置可取偏移量 $1,2$，得到 $A(x^q-y^q)=z^q$，其中 $A=2c\in\{4,8,12,24,48,240\}$。约去公因数后，高度估计分别给出 $q=5,7,11,13,17,19$ 时较大根 $x$ 的严格上界 $32768,256,35,20,10,8$。接着用同余检验或整数幂比较全部排除。
+\seek{\src{Next672.Endpoints}\enspace \src{Next672.SQDescent}\enspace \src{Next672.AnchorEnd}\enspace \src{Next672.Listed}}
+
+\newpage
+\titlep{06}{五项及以上的立方情形}
+三个非零立方数成等差数列的问题由降阶法处理。个别短数列的共同中心情形还会给出带系数的两立方和方程。这里详述六项、七项时要用的一条引理，它排除
+\[
+                          x^3+y^3=150z^3,\qquad xyz\ne0.            \tag{3}
+\]
+对应的 Lean 定理是 \ft{C150.no150}。
+\hd{化成整系数方程}
+由于 $x+y\ne0$，(3) 给出有理点
+\[
+ X=\frac{450z}{x+y},\qquad Y=\frac{675(x-y)}{x+y},\qquad Y^2=X^3-151875 .
+\]
+记 $m=151875$。通分可取 $X=A/B^2$，$Y=C/B^3$，其中 $A,B$ 是互素正整数。于是
+\[
+                             A^3-mB^6=C^2 .
+\]
+如果有解，选 $A$ 最小的一组。
+\hd{在三次域中开平方}
+取 $\xi^3=45$，$\eta=\xi^2/3$，则 $\eta^3=75$，$\xi\eta=15$。在基 $1,\xi,\eta$ 下，元素 $a+b\xi+c\eta$ 的范数为
+\[
+                         a^3+45b^3+75c^3-45abc .
+\]
+所以 $\alpha=A-15B^2\xi$ 的范数为 $C^2$。构造一个格，再用三维闵可夫斯基定理选出非零的 $\lambda$，使 $\lambda^2=\alpha\gamma$，且 $\gamma=a+b\xi+c\eta$ 的三个系数为整数，满足 $|a|\le21$、$|b|\le5$、$|c|\le4$。
+
+加上线性范围、范数为非零平方以及同余条件后，剩余候选很少。Lean 逐一检查，证明凡能满足条件的 $\gamma$ 都是平方，于是 $\alpha$ 在这个三次域中有平方根。
+\hd{构造更小的解}
+从上述平方根的系数恒等式出发，构造另一个解 $(A',B',C')$，使
+\[
+          4C'^2B'^2 A=B^2 A'(A'^3+8mB'^6).                      \tag{4}
+\]
+将 $C'$ 写成 $h^2D$，其中 $h=1$ 或 $5$，用来单独处理素数 $5$。由互素性及式 (4) 知 $D^2B'^2\mid B^2$，进而 $A'^4\le2500 A$。又有 $A'^3\ge m>2500$，所以 $A'<A$，与最小性矛盾。
+
+这一段把构造、有限表和分母整除性分别形式化，整个降阶不依赖有理点群的秩计算。
+\seek{\src{Next672.CBox}\enspace \src{Next672.CFinite}\enspace \src{Next672.CHalf}\enspace \src{Next672.CDescent}}
+
+\newpage
+\titlep{07}{四项立方留下的例外}
+对于长度四、指数三，模 $7$ 的筛选还会留下两种互为倒序的模式。选定方向后，四项为
+\[
+                         6r^3,\qquad s^3,\qquad4t^3,\qquad9u^3,
+\]
+其中 $r,s,t,u$ 都是正整数。等差性给出
+\[
+                    4r^3=s^3-3u^3,\qquad8t^3=s^3+9u^3.        \tag{5}
+\]
+相邻项互素。若 $3\mid s$，第二式迫使 $3\mid t$，所以必有 $3\nmid s$。在模 $9$ 下检验式 (5)，可得
+\[
+                   3\nmid 2su,\qquad4rt\equiv2(2su)\pmod3 .
+\]
+\hd{只需证明一个带局部条件的有理点引理}
+令 $X=4rt$，$W=2su$，$Y=2(s^6+27u^6)$。代入式 (5) 可得
+\[
+ X^3=2(s^3-3u^3)(s^3+9u^3),\qquad Y^2=X^6-3X^3W^3+9W^6 .
+\]
+\spot{\textbf{六次曲线引理}\quad 若整数 $X,W,Y$ 满足上面的六次方程，且 $3\nmid W$、$3\mid X-2W$，则必有 $X=2W$。}
+将 $X=2W$ 代入第一个恒等式，得 $(s^3-27u^3)(s^3+u^3)=0$。由正性知 $s^3=27u^3$，与 $3\nmid s$ 矛盾。于是引理一旦成立，就排除了最后的例外。
+\hd{把六次曲线映到三次曲线}
+取 $x=X/W$、$y=Y/W^3$，则 $y^2=x^6-3x^3+9$。令 $K=\Q(\rho)$，其中 $\rho^6=-3$。记 $\theta=-\rho^2$、$w=\rho^3$，则 $\theta^3=3$、$w^2=-3$。自同构 $\rho\mapsto-\rho$ 的不动域为 $\Q(\theta)$。设
+\[
+           F(x)=\frac{x\theta}{(x-\theta)^2},\qquad
+           G(x,y)=\frac{y}{(x-\theta)^3}.
+\]
+这给出曲线 $E\colon v^2=u^3+(3u+1)^2$ 上坐标属于不动域的点。两边乘以 $(x-\theta)^6$ 并利用 $\theta^3=3$ 即可验证。由已知解 $(2,7)$ 还能得到另一个点。
+
+接下来比较这两个点在素数 $3$ 上方的局部行为。如果 $x\ne2$，它们会给出一个违反下一页同余条件的点。
+\seek{\src{Next672.FourCube}\enspace \src{Next672.KFour}\enspace \src{Next672.KRational}\enspace \src{Next672.KMap}}
+
+\newpage
+\titlep{08}{三次曲线上的两位同余条件}
+在 $3$ 上方取赋值 $\nu$，归一化为 $\nu(\rho)=1$，于是 $\nu(\theta)=2$、$\nu(3)=6$。以下同余均在此局部意义下理解。记 $P=(x_0,y_0)\in E(\Q(\theta))$。
+\spot{\textbf{核心引理}\quad 若正整数 $d$ 满足 $\nu(x_0)=-4d$、$\nu(y_0)=-6d$，则
+\[
+                    x_0\theta^{2d}\equiv1+\theta\pmod{\theta^2}.      \tag{6}
+\]
+此处的 $d$ 表示赋值的深度，与原数列的公差无关。}
+\hd{先把可能的立方类限制到三个}
+考虑第二条曲线 $D\colon V^2=U^3-3(3U-9)^2$。对两条曲线上横坐标非零且坐标都在不动域中的点，证明分别给出
+\[
+ \begin{aligned}
+ [y_0+3x_0+1]&\in\langle[2]\rangle,\\
+ [V+w(3U-9)]&\in\langle[\delta]\rangle,\qquad
+ \delta=-2+3(\theta^2-\theta)+w(2\theta-3).
+ \end{aligned}
+\]
+方括号表示 $K^\times/(K^\times)^3$ 中的类。分别对 $x_0^3$ 和 $U^3$ 做因式分解，就能控制有限多个素数以外的赋值。\ft{Eeq.alpha} 和 \ft{Deq.beta} 的证明还用到主理想、单位模立方的分类以及在 $2$ 和 $3$ 处的限制。所需的数域性质在 \ft{KPID} 和 \ft{KUnit} 中证明。
+\hd{在负赋值条件下，第一项必须是立方}
+设 $r=y_0/x_0$。由曲线方程有
+\[
+ (r+1)^3-(y_0+3x_0+1)=
+          \frac{(3x_0+1)^2(r+3)}{x_0^2}+3r .
+\]
+除以 $(r+1)^3$ 后，差在模 $\rho^{10}$ 下为零。不动域的局部单位不可能满足立方同余于 $2\bmod\rho^{10}$。这样的单位必须写成 $-1+\theta z$，其立方减 $2$ 等于 $3(z^3-1+\theta z-\theta^2z^2)$。同余条件会先迫使 $z\equiv1\bmod\theta$，随后 $\theta z$ 这一项却无法在模 $\theta^2$ 下消去。对 $[2]^2$ 取平方并去掉一个立方后，也归结到同一矛盾。
+\hd{转到第二条曲线}
+取不动域中的 $u,v$ 满足 $u^3=y_0+3x_0+1$、$v=x_0/u$。令 $h=u-v-2$。由 $(u-v)^3+3x_0(u-v)=6x_0+2$ 可知 $h\ne0$。于是 $U=-18/h$、$V=27(u+v)/h$ 给出 $D$ 上的点，且
+\[
+                            9x_0=U-36+324/U-972/U^2 .
+\]
+\seek{\src{Next672.KClasses}\enspace \src{Next672.KAlpha}\enspace \src{Next672.KBeta}\enspace \src{Next672.KLift}}
+
+\newpage
+\titlep{09}{深度下降与割线矛盾}
+\hd{证明两位同余条件}
+由 $D$ 上的赋值分析得 $\nu(U)\le8$。第 8 页最后一个恒等式里，三个修正项的赋值都至少为 $\nu(U)+4$。令 $s=3-d$、$u_0=U/\theta^{2s}$，则
+\[
+               \nu(U)=4s,\qquad x_0\theta^{2d}\equiv u_0\pmod{\theta^2}.
+\]
+设 $I=(3U-9)/\theta^{3s}=\theta^{3-s}u_0-\theta^{6-3s}$。归一化后的 $V/\theta^{3s}+wI$ 是单位。由第二条曲线的立方类结论，存在 $B,T\in\{0,1,-1\}$ 使
+\[
+                       I\equiv B(1-\theta^2)+T\theta\pmod{\theta^3}.
+\]
+计算时将局部单位写成 $a+\rho b$，其中 $a,b$ 在不动域。立方展开中 $w$ 的系数为 $b^3-\theta^2a^2b$，给出第一项。调整 $V$ 的符号后，可能出现的额外因子 $\delta$ 给出第二项。若 $T=0$，则 $V+w(3U-9)$ 本身是立方。
+
+若 $d=1$，则 $I=\theta u_0-1$。所以 $B=-1$ 且 $u_0\equiv T+\theta\bmod\theta^2$。由 $(V/\theta^{3s})^2+3I^2=u_0^3$ 知 $u_0\equiv1\bmod\theta$，故 $T=1$，式 (6) 成立。
+
+若 $d>1$，则 $I$ 在模 $\theta^2$ 下为零，迫使 $T=0$。把立方根写成 $a+wb$，得到 $U=a^2+3b^2$ 和 $(b-1)U=4b^3-3$。取 $X'=1/(b-1)$、$Y'=aX'$。\ft{KTurn} 中的计算表明，适当选取立方根即可得到 $E$ 上的点，深度为正整数 $d'=d-3$，且
+\[
+         U=X'+12+12/X'+4/X'^2,\qquad u_0\equiv X'\theta^{2d'}\pmod{\theta^2}.
+\]
+因此 $d=2,3$ 在此分支不可能出现，其余情形对深度归纳即得 (6)。
+\hd{割线给出相反的同余}
+回到第 7 页，假设 $x\ne2$。写 $x-2=3^m c$，其中 $m\ge1$，$c$ 是有理数且 $v_3(c)=0$。令 $d=3m+1$，则
+\[
+ F(x)-F(2)=\theta^d z,\qquad
+ z=\frac{c(\theta^2-2x)}{(x-\theta)^2(2-\theta)^2},\quad
+ z^2\equiv1+\theta\pmod{\theta^2}.
+\]
+选择两个纵坐标的符号，使 $G_1,G_2$ 模 $\theta^3$ 均为 $1$。以斜率 $m_0=(G_1+G_2)/(F(x)-F(2))$ 作割线，第三个交点的横坐标为 $x_0=m_0^2-9-F(x)-F(2)$。它的深度为 $d$，却满足 $x_0\theta^{2d}\equiv1-\theta\bmod\theta^2$，与 (6) 矛盾。六次曲线引理得证。
+\seek{\src{Next672.KDigits}\enspace \src{Next672.KLevel}\enspace \src{Next672.KDown}\enspace \src{Next672.KSecant}}
+
+\newpage
+\titlep{10}{怎样核对真正证明的命题}
+\hd{从下标乘积到有限集合}
+题目用大小为 $k$ 的有限集合 $S$ 表示数列。给定首项 $a$ 和正公差 $d$ 后，$i\mapsto a+id$ 在 $0\le i<k$ 上单射，集合乘积等于下标乘积。这个步骤见 \ft{Step672.FinsetForm} 和 \ft{NoPower.toFinset}。
+
+\href{https://github.com/conjectures-io/conjectures-tasks/tree/f5dab9b843c460bf946e0ec7b0e6ad2f2f739eb8/versions/fc-v2-erdos672-erdos-672-64e9d39fce601832c3dc4aea-formalized}{平台锁定的形式化任务}将最外层写成 $\mathrm{True}\leftrightarrow P$。其中 $P$ 是对所有 $k\ge4$、$\ell\ge2$ 的乘积不可能性命题。反方向由 $\mathrm{True}$ 自动成立，正方向给出整道数学题的证明。第 1 页的独立定理没有这个答案标记，也不需要预先假设短数列定理。
+\hd{建议检查的几个入口}
+\href{https://github.com/conjectures-io/conjectures-validator/blob/122006919778163895802615208441b9333bbdd9/pins.lock.json}{指定版本}是 Lean 4.35.0-rc2 和提交号以 \ft{065356127b1d} 开头的 mathlib。按原样顺序拼接任务文件头、\ft{Main.lean}、任务文件尾，得到 \ft{Solution.lean}。文件头引入 \ft{Mathlib}、\href{https://github.com/google-deepmind/formal-conjectures/blob/7d1a8c9912747679d0093f6d1216420c33ee5ffa/FormalConjectures/ErdosProblems/672.lean\#L27-L39}{Formal Conjectures 原题}和 \ft{TaskSupport}。然后 \texttt{fcTypeOfName\%} 取得原题类型，证明项则由前面的数论引理构造。
+
+编译后可另建文件，检查以下结论的公理依赖。
+\begin{quote}\small\ttfamily
+import Solution\\
+\#print axioms Bounty.Next672.complete\_product\\
+\#print axioms Bounty.Next672.four\_cube\\
+\#print axioms Bounty.target
+\end{quote}
+允许的三项标准公理为 \ft{propext}、\ft{Classical.choice}、\ft{Quot.sound}。原题库里尚未给出证明的题目带有占位项。判断解答是否使用了占位项，要查看最终定理自身的传递依赖。还可以分别导出原题和解答，比较规范化后的类型，并在独立内核环境中重放证明。
+\hd{来源}
+谱不等式及有关算术估计来自 \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI}{OpenAI 的 math 项目}。四项平方定理采用 \href{https://github.com/herakles-dev/erdos672-four-squares-lean/blob/68adec55180c6103ac5511a5c91c84b25a5044f9/Erdos672/NoFourSquaresInAP.lean}{herakles-dev 的形式化证明}。源代码开头列有具体修改说明、署名和许可证。
+
+短数列和六次曲线的文献背景见 \href{https://math.unideb.hu/sites/default/files/inline-files/bbgyh.pdf}{Bennett、Bruin、Gy\H ory 与 Hajdu 第 5.2 节}以及 \href{https://doi.org/10.1112/S0010437X09004114}{Gy\H ory、Hajdu 与 Pint\'er 定理 1.1}。所需特殊情形均在 Lean 文件内证明。本导读概述证明策略，完整推导和有限证书见对应源代码。
+\seek{\src{Step672.FinsetForm}\enspace \src{Next672.Complete}\enspace \textsf{最终定理起始行 \targetline}}
+\end{document}

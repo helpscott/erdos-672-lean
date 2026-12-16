@@ -1,0 +1,30 @@
+{
+  "OAI.NumberTheory.Transcendence.Arith.Place.Defs": [
+    [
+      "  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg",
+      "  -- AddMonoid.FG and AddGroup.FG are definitionally equal in the pinned mathlib."
+    ]
+  ],
+  "OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.FiniteGeneration": [
+    [
+      "obtain ⟨s, rfl⟩ := hP",
+      "obtain ⟨s, rfl⟩ := Submonoid.isMulFG_iff.mp hP"
+    ]
+  ],
+  "OAI.NumberTheory.Transcendence.Arith.Place.Value": [
+    [
+      "  simp [WithZero.exp]\n",
+      "  rw [WithZero.log_exp]\n"
+    ]
+  ],
+  "OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Weights": [
+    [
+      "exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩",
+      "exact Submonoid.isMulFG_iff.mpr ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩"
+    ],
+    [
+      "obtain ⟨s, hs⟩ := fg_cut w fg",
+      "obtain ⟨s, hs⟩ := Submonoid.isMulFG_iff.mp (fg_cut w fg)"
+    ]
+  ]
+}

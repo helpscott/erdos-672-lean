@@ -1,0 +1,17 @@
+name = "erdos672"
+version = "1.0.0"
+defaultTargets = ["Erdos672"]
+
+[leanOptions]
+autoImplicit = false
+Elab.async = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc2"
+
+[[lean_lib]]
+name = "Erdos672"
+roots = ["Erdos672", "OAI", "Step672", "Next672"]
+globs = ["Erdos672"]

@@ -1,0 +1,22 @@
+Erdos672.product_ne_power {a d k l : ℕ} (ha : 0 < a) (hd : 0 < d) (hcop : a.gcd d = 1) (hk : 4 ≤ k) (hl : 1 < l)
+  (y : ℕ) : ∏ i ∈ Finset.range k, (a + i * d) ≠ y ^ l
+Next672.erdos_672_explicit :
+  True ↔
+    ∀ (k l : ℕ),
+      l > 1 →
+        k ≥ 4 →
+          ∀ (s : Finset ℕ),
+            s.card = k →
+              ∀ n > 0,
+                ∀ d > 0, n.gcd d = 1 → ↑s = {x | ∃ i, ∃ (_ : ↑i < ↑k), n + i • d = x} → ∀ (q : ℕ), ∏ i ∈ s, i ≠ q ^ l
+'Erdos672.product_ne_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.erdos_672' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.erdos_672_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.equivalent_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.four_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.K6.rational_sextic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.C150.no150' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.any_from_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Next672.new_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Step672.prime_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Beal.Spectral.inequality' depends on axioms: [propext, Classical.choice, Quot.sound]

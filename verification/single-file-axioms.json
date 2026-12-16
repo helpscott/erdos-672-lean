@@ -1,0 +1,77 @@
+{
+  "canonical_type_sha256": "sha256:c445617cb40577954b07647947103591146b81f79e29b214a02745fc58e09a1a",
+  "statement_agreement": true,
+  "canonical_target": "Iff True\n  (∀ (k l : Nat),\n    @GT.gt.{0} Nat instLTNat l (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) →\n      @GE.ge.{0} Nat instLENat k (@OfNat.ofNat.{0} Nat (nat_lit 4) (instOfNatNat (nat_lit 4))) →\n        Erdos672.Erdos672With k l)",
+  "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "transitive_axioms": {
+    "Bounty.target": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.complete_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.erdos_672_finset": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.erdos_672_explicit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.four_cube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.K6.rational_sextic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.C150.no150": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.equivalent_last": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.any_from_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Next672.new_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.Step672.prime_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Bounty.OAI.NumberTheory.Beal.Spectral.inequality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "no_counterexample": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}
